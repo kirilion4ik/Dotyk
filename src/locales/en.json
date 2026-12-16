@@ -34,6 +34,7 @@
     "game": { "name": "Open game", "short": "game", "text": "Six a side, sets to 25." },
     "attack": { "name": "Spike training", "short": "spike", "text": "Run-up, jump, block. For those who already play." }
   },
+  "net": "Throw a ball into the net.",
   "rotation": {
     "title": "Nobody stands still here",
     "text": "When a team wins the serve back, all six move one place clockwise. So everyone gets to serve, and to score at the net.",

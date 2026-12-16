@@ -25,6 +25,7 @@ async function send() {
   fields.value = {}
   try {
     const { token } = await api('/bookings', { method: 'POST', body: { ...form } })
+    sessionStorage.setItem('dotyk_fresh', token)
     loadShop()
     await router.push({ name: 'spot', params: { locale: locale.value, token } })
   } catch (e) {

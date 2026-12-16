@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { ScrollTrigger, calm, count, day, gsap, loadShop, locale, money, shop, t } from '../app.js'
 import Court from '../components/Court.vue'
 import Juggle from '../components/Juggle.vue'
+import Net from '../components/Net.vue'
 import Rotation from '../components/Rotation.vue'
 
 const root = ref(null)
@@ -17,6 +18,18 @@ const TOUCHES = [
   { name: 'hit', x: 0.1, y: -0.035, ratio: 0.44 }
 ]
 let ctx
+let tail
+let chase
+// The ball rolls after the pointer along the timetable
+function roll(e) {
+  if (calm || e.pointerType !== 'mouse') return
+  const box = e.currentTarget.getBoundingClientRect()
+  const el = e.currentTarget.querySelector('.runner')
+  chase ||= { x: gsap.quickTo(el, 'x', { duration: 0.7, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3' }), r: gsap.quickTo(el, 'rotation', { duration: 0.7, ease: 'power3' }) }
+  chase.x(e.clientX - box.left)
+  chase.y(e.clientY - box.top)
+  chase.r((e.clientX - box.left) * 1.6)
+}
 
 onMounted(async () => {
   await nextTick()
@@ -27,7 +40,7 @@ onMounted(async () => {
     gsap.from(q('.intro > *'), { y: 30, opacity: 0, duration: 0.9, stagger: 0.1, delay: 0.5, ease: 'power3.out' })
 
     const stage = q('.stage')[0]
-    const ball = q('.flyer')[0]
+    const ball = q('.flyer.main')[0]
     const people = q('.player')
     const spot = (i) => {
       const [p, s] = [people[i], TOUCHES[i]]
@@ -70,11 +83,46 @@ onMounted(async () => {
     tl.to(ball, { x: () => out() / 2 - ball.offsetWidth / 2, y: () => stage.clientHeight / 2 - ball.offsetHeight / 2, scale: () => (2.6 * Math.max(out(), stage.clientHeight)) / ball.offsetWidth, rotation: '+=200', duration: 0.55, ease: 'power3.in' }, 3.06)
       .to(q('.flash'), { autoAlpha: 1, duration: 0.12 }, 3.5)
 
-    ScrollTrigger.batch(q('.week li'), { start: 'top 92%', once: true, onEnter: (els) => gsap.from(els, { y: 70, opacity: 0, duration: 0.9, ease: 'back.out(1.6)', stagger: 0.07 }) })
+    // Copies of the ball run after it and fade, so fast flights leave a tail
+    const path = []
+    tail = () => {
+      const s = gsap.getProperty(ball, 'scaleX')
+      path.unshift([gsap.getProperty(ball, 'x'), gsap.getProperty(ball, 'y'), gsap.getProperty(ball, 'rotation')])
+      path.length = Math.min(path.length, 16)
+      q('.ghost').forEach((g, i) => {
+        const p = path[Math.min((i + 1) * 3, path.length - 1)]
+        const far = Math.hypot(p[0] - path[0][0], p[1] - path[0][1])
+        gsap.set(g, { x: p[0], y: p[1], rotation: p[2], opacity: s > 1.05 ? 0 : Math.min(far / 260, 1) * (0.42 - i * 0.09) })
+      })
+    }
+    gsap.ticker.add(tail)
+
+    // The spike shakes the gym and throws lines out of the hand
+    const shake = gsap.timeline({ paused: true })
+      .fromTo(q('.gym'), { x: 0, y: 0, rotation: 0 }, { keyframes: [{ x: -26, y: 16, rotation: -0.8 }, { x: 20, y: -12, rotation: 0.6 }, { x: -11, y: 7, rotation: -0.3 }, { x: 0, y: 0, rotation: 0 }], duration: 0.5, ease: 'none' }, 0)
+      .fromTo(q('.burst i'), { scaleX: 0, opacity: 1, transformOrigin: '0 50%' }, { scaleX: 1, opacity: 0, duration: 0.65, ease: 'power3.out', stagger: 0.006 }, 0)
+    let hitAt = 0
+    tl.eventCallback('onUpdate', () => {
+      const now = tl.time()
+      if (hitAt < 3 && now >= 3 && now < 3.4) {
+        const p = spot(2)
+        gsap.set(q('.burst'), { x: p.x() + ball.offsetWidth / 2, y: p.y() + ball.offsetHeight / 2 })
+        shake.restart()
+      }
+      hitAt = now
+    })
+
+    // Words of the big headings drop onto the line like balls
+    gsap.utils.toArray(q('.week h2 span')).forEach((w, i) => gsap.from(w, { y: -170, rotation: i % 2 ? 9 : -9, opacity: 0, duration: 1.15, delay: i * 0.12, ease: 'bounce.out', scrollTrigger: { trigger: w.parentElement, start: 'top 80%', once: true } }))
+
+    ScrollTrigger.batch(q('.week li:not(.runner)'), { start: 'top 92%', once: true, onEnter: (els) => gsap.from(els, { y: 70, opacity: 0, duration: 0.9, ease: 'back.out(1.6)', stagger: 0.07 }) })
   }, root.value)
   ScrollTrigger.refresh()
 })
-onBeforeUnmount(() => ctx?.revert())
+onBeforeUnmount(() => {
+  gsap.ticker.remove(tail)
+  ctx?.revert()
+})
 </script>
 
 <template>
@@ -95,23 +143,28 @@ onBeforeUnmount(() => ctx?.revert())
 
     <section class="touches">
       <h2 class="hidden">{{ t('touches.title') }}</h2>
-      <div class="stage">
+      <div class="stage"><div class="gym">
         <article v-for="(p, i) in TOUCHES" :key="p.name" :class="`t${i}`">
           <h3 class="word big" :style="{ '--n': t(`touches.${p.name}.name`).length }">{{ t(`touches.${p.name}.name`) }}</h3>
           <img class="player" :src="`/photos/${p.name}.webp`" :alt="t('photos')[p.name]" :style="{ aspectRatio: p.ratio }" />
           <p class="tell lead">{{ t(`touches.${p.name}.text`) }}</p>
         </article>
-        <img v-if="!calm" class="flyer" src="/photos/ball.webp" alt="" />
+        <template v-if="!calm">
+          <img v-for="n in 4" :key="n" class="flyer ghost" src="/photos/ball.webp" alt="" />
+          <div class="burst" aria-hidden="true"><i v-for="n in 18" :key="n" :style="{ rotate: `${n * 20 + (n % 3) * 5}deg`, width: `${26 + (n % 4) * 9}vmax` }" /></div>
+          <img class="flyer main" src="/photos/ball.webp" alt="" />
+        </template>
         <i class="flash" />
-      </div>
+      </div></div>
     </section>
 
     <section id="week" class="week">
-      <h2>{{ t('week.title') }}</h2>
+      <h2 :aria-label="t('week.title')"><span v-for="w in t('week.title').split(' ')" :key="w" aria-hidden="true">{{ w }}&nbsp;</span></h2>
       <p class="lead">{{ t('week.text') }}</p>
       <p v-if="shop.state === 'loading'">{{ t('loading') }}</p>
       <p v-else-if="shop.state === 'error'">{{ t('shopError') }} <button class="link" type="button" @click="loadShop">{{ t('retry') }}</button></p>
-      <ul v-else>
+      <ul v-else @pointermove="roll">
+        <li v-if="!calm" class="runner" aria-hidden="true"><img src="/photos/ball.webp" alt="" /></li>
         <li v-for="s in week" :key="s.key">
           <RouterLink :to="{ name: 'play', params: { locale }, query: { s: s.key } }">
             <span class="when big">{{ day(s.date, { weekday: 'short' }) }} <small class="num">{{ day(s.date, { day: 'numeric', month: 'short' }) }}, {{ s.hour }}:00</small></span>
@@ -123,6 +176,7 @@ onBeforeUnmount(() => ctx?.revert())
       </ul>
     </section>
 
+    <Net />
     <Rotation />
   </div>
 </template>
@@ -151,9 +205,17 @@ onBeforeUnmount(() => ctx?.revert())
 .flyer { position: absolute; left: 0; top: 0; width: 15svh; max-width: none; will-change: transform; }
 .flash { position: absolute; inset: 0; background: var(--mint); opacity: 0; visibility: hidden; }
 
+.gym { position: absolute; inset: 0; }
+.burst { position: absolute; left: 0; top: 0; }
+.burst i { position: absolute; left: 0; top: -3px; height: 6px; background: linear-gradient(90deg, transparent 22%, var(--white) 22%); opacity: 0; transform: scaleX(0); }
 .week { padding: clamp(4rem, 9vw, 8rem) var(--edge); background: var(--mint); }
 .week h2 + p { max-width: 44ch; margin: 1.2rem 0 clamp(1.6rem, 4vw, 3rem); }
-.week ul { border-top: 4px solid var(--ink); }
+.week h2 span { display: inline-block; }
+.week ul { position: relative; border-top: 4px solid var(--ink); }
+.week .runner { position: absolute; left: -42px; top: -42px; z-index: 2; width: 84px; border: 0; pointer-events: none; }
+.week .runner img { scale: 0; transition: scale 0.5s var(--bounce); }
+.week ul:hover .runner img { scale: 1; }
+@media (hover: none) { .week .runner { display: none; } }
 .week li { border-bottom: 4px solid var(--ink); }
 .week a { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) auto 9.5rem; gap: 0.6rem clamp(1rem, 3vw, 3rem); align-items: center; padding: 1.1rem 0; text-decoration: none; transition: padding 0.6s var(--ease), background-color 0.3s, color 0.3s; }
 .week a:hover, .week a:focus-visible { padding-inline: 1.4rem; background: var(--ink); color: var(--white); }
@@ -163,7 +225,8 @@ onBeforeUnmount(() => ctx?.revert())
 .free { text-align: right; }
 
 .still .touches { height: auto; }
-.still .stage { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; }
+.still .stage { position: relative; height: auto; }
+.still .gym { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; }
 .still .stage::before { display: none; }
 .still article { position: relative; height: 80svh; overflow: hidden; background: var(--orange); }
 .still .t1 { background: var(--mint); }
@@ -182,7 +245,7 @@ onBeforeUnmount(() => ctx?.revert())
   .flyer { width: 11svh; }
   .week a { grid-template-columns: minmax(0, 1fr) auto; }
   .what { grid-column: 1 / -1; grid-row: 2; }
-  .still .stage { grid-template-columns: minmax(0, 1fr); }
+  .still .gym { grid-template-columns: minmax(0, 1fr); }
   .still .word { font-size: calc(97vw / var(--n)); }
   .week .court { grid-column: 1; }
 }

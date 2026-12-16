@@ -1,11 +1,14 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { api, day, errorText, length, loadShop, locale, money, t } from '../app.js'
+import { api, calm, day, errorText, length, loadShop, locale, money, t } from '../app.js'
 import Court from '../components/Court.vue'
+import Rain from '../components/Rain.vue'
 
 const route = useRoute()
 const row = ref(null)
+const fresh = !calm && sessionStorage.getItem('dotyk_fresh') === route.params.token
+sessionStorage.removeItem('dotyk_fresh')
 const error = ref('')
 const asking = ref(false)
 const busy = ref(false)
@@ -38,6 +41,7 @@ onMounted(load)
 <template>
   <section class="page spot" :class="row?.status">
     <template v-if="row">
+      <Rain v-if="fresh" />
       <div class="info">
         <h1>{{ t(`spot.${row.status}`) }}</h1>
         <p class="lead">{{ t(`spot.about.${row.status}`) }}</p>

@@ -34,6 +34,9 @@ const halves = computed(() => ['a', 'b'].map((side, s) => ({ side, spots: [1, 2,
 .spot { position: relative; display: grid; place-items: center; min-width: 0; }
 .spot input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .spot input:disabled { cursor: default; }
+.spot.mine::after { content: ''; position: absolute; width: clamp(44px, 4.6vw, 70px); aspect-ratio: 1; border: 5px solid var(--white); border-radius: 50%; opacity: 0; animation: wave 0.9s 0.3s ease-out; }
+@keyframes wave { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(3.6); } }
+.mini .spot::after { display: none; }
 .spot i { display: grid; place-items: center; width: clamp(44px, 4.6vw, 70px); aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 50%; font: 800 1.25rem/1 'Unbounded Variable', sans-serif; transition: background-color 0.3s, color 0.3s, transform 0.6s var(--bounce); }
 .spot input:hover:not(:disabled) + span + i { background: var(--ink); color: var(--white); transform: scale(1.12); }
 .spot input:focus-visible + span + i { outline: 4px solid var(--white); outline-offset: 2px; }
