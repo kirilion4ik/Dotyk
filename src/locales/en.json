@@ -1,0 +1,135 @@
+{
+  "brand": "Three Touches",
+  "count": { "hours": { "one": "{n} hour", "other": "{n} hours" }, "free": { "one": "{n} free spot", "other": "{n} free spots" } },
+  "hours": "{n} hours",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "shopError": "The timetable did not load.",
+  "nav": { "language": "Language", "play": "Play" },
+  "motion": { "off": "Turn animations off", "on": "Turn animations on" },
+  "demo": "This is a portfolio piece. The club does not exist: its name, address, phone, timetable and prices are made up, and nobody handles the bookings. Photos are from Unsplash, the people in them have nothing to do with the club.",
+  "seo": {
+    "home": "Three Touches · Volleyball club",
+    "play": "Pick a spot on the court · Three Touches",
+    "spot": "Your spot · Three Touches",
+    "admin": "Admin · Three Touches",
+    "lost": "Out · Three Touches",
+    "description": "Amateur volleyball: open games and training. Pick your spot right on the court."
+  },
+  "hero": {
+    "text": "Volleyball for people who came straight from work. Six-a-side games and training, and you choose your own spot.",
+    "button": "Pick a spot",
+    "serve": "Serve the ball",
+    "hint": "Keep hitting the ball so it never lands."
+  },
+  "touches": {
+    "title": "Three touches of the ball",
+    "dig": { "name": "Dig", "text": "The first touch kills the serve. Arms straight, legs do the work." },
+    "set": { "name": "Set", "text": "The second touch decides who attacks." },
+    "hit": { "name": "Spike", "text": "The third touch goes over the net. There is no fourth." }
+  },
+  "week": { "title": "The next seven days", "text": "Every session has twelve spots: six on one side of the net and six on the other." },
+  "kinds": {
+    "start": { "name": "Training for beginners", "short": "beginners", "text": "Digging, setting, serving. No experience needed." },
+    "game": { "name": "Open game", "short": "game", "text": "Six a side, sets to 25." },
+    "attack": { "name": "Spike training", "short": "spike", "text": "Run-up, jump, block. For those who already play." }
+  },
+  "rotation": {
+    "title": "Nobody stands still here",
+    "text": "When a team wins the serve back, all six move one place clockwise. So everyone gets to serve, and to score at the net.",
+    "button": "Rotate"
+  },
+  "court": { "letter": { "a": "A", "b": "B" }, "a": "Team A", "b": "Team B", "spot": "{side}, zone {zone}", "taken": "taken" },
+  "roles": [
+    "You serve from here.",
+    "Right at the net, setters often play here.",
+    "Middle at the net: blocks and quick hits.",
+    "Left at the net, the main zone for spikes.",
+    "Defence on the left.",
+    "Defence in the middle, where most serves land."
+  ],
+  "play": {
+    "title": "Step onto the court",
+    "session": "Session",
+    "pick": "Click a free zone",
+    "none": "Dark circles are already taken.",
+    "mine": "{side}, zone {zone}. {role}",
+    "empty": "There are no sessions coming up.",
+    "full": "Full",
+    "name": "Your name",
+    "phone": "Phone",
+    "agree": "I agree to the use of these details for the booking",
+    "send": "Take the spot for {price}",
+    "sending": "Booking…",
+    "pay": "You pay at the gym. You can cancel before the day of the game."
+  },
+  "fields": {
+    "spot": "Choose a free zone on the court",
+    "name": "Tell us your name",
+    "phone": "Check the phone number",
+    "agree": "We cannot book you without this"
+  },
+  "spot": {
+    "new": "The spot is yours",
+    "came": "That was a good game",
+    "cancelled": "Booking cancelled",
+    "about": {
+      "new": "The ball lies where you stand when the game starts.",
+      "came": "Thank you for coming.",
+      "cancelled": "Your spot is free again."
+    },
+    "what": "Session",
+    "when": "When",
+    "where": "Where",
+    "place": "Spot",
+    "price": "Price",
+    "keep": "Keep the link to this page, you can cancel the booking from here.",
+    "cancel": "Cancel the booking",
+    "sure": "Cancel for sure?",
+    "yes": "Yes, cancel",
+    "no": "No, keep it",
+    "again": "Pick another spot",
+    "missing": "There is no such booking. Check the link."
+  },
+  "foot": { "title": "Your serve", "address": "12 Sportyvna St, Kyiv", "bring": "Bring indoor shoes and water" },
+  "lost": { "title": "Out", "text": "The ball left the court, there is no such page.", "home": "Back to the game" },
+  "admin": {
+    "title": "Admin",
+    "password": "Password",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "bookings": "Bookings",
+    "empty": "No bookings yet.",
+    "status": "Status",
+    "statuses": { "new": "Booked", "came": "Came", "cancelled": "Cancelled" },
+    "slots": "Weekly timetable",
+    "price": "Price, ₴",
+    "hour": "Hour",
+    "minutes": "Minutes",
+    "active": "In the timetable",
+    "save": "Save",
+    "saved": "Saved"
+  },
+  "errors": {
+    "network": "No connection. Check the internet and try again.",
+    "server_error": "Something went wrong. Try again.",
+    "invalid": "Check the marked fields.",
+    "spot_gone": "This spot has just been taken. Choose another one.",
+    "session_gone": "This session is no longer in the timetable. Choose another one.",
+    "too_late": "It can no longer be cancelled here. Please call us.",
+    "too_many": "Too many attempts. Try a little later.",
+    "wrong_password": "Wrong password.",
+    "not_found": "Nothing found."
+  },
+  "photos": {
+    "dig": "Player digging the ball with straight arms",
+    "set": "Player setting the ball with both hands overhead",
+    "hit": "Player in yellow winding up in a jump",
+    "gym": "Indoor game, teams at the net",
+    "thirteen": "Player number 13 from behind, facing the stands",
+    "ready": "Players waiting for a serve",
+    "block": "Two players blocking above the net",
+    "spike": "Player hitting in a jump",
+    "floor": "Ball on a coloured court"
+  }
+}
