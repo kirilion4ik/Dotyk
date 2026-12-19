@@ -19,6 +19,7 @@
   "hero": {
     "text": "Volleyball for people who came straight from work. Six-a-side games and training, and you choose your own spot.",
     "button": "Pick a spot",
+    "next": "Next training",
     "serve": "Serve the ball",
     "hint": "Keep hitting the ball so it never lands."
   },

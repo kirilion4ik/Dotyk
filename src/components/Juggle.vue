@@ -2,20 +2,25 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { gsap, t } from '../app.js'
 
-// A real ball with gravity. It bounces off the walls, the floor and every letter; the pointer knocks it back up.
-const props = defineProps({ letters: { type: String, required: true } })
+// A real ball with gravity. It waits at its `home` next to the text and comes back there after it has fallen. It bounces off the walls, the floor and every letter; the pointer knocks it back up.
+const props = defineProps({ letters: { type: String, required: true }, home: { type: String, required: true } })
 const ball = ref(null)
 const dust = ref(null)
 let bits = [], rings = [], trail = []
 const score = ref(0)
 const b = { x: 0, y: 0, vx: 0, vy: 0, turn: 0, r: 60 }
 const hand = { x: -999, y: -999, vx: 0, vy: 0, at: 0 }
-let host, boxes = [], size = { w: 0, h: 0 }, seen = true, still = 0, hits = 0, eye, watcher
+let host, boxes = [], size = { w: 0, h: 0 }, seen = true, hits = 0, eye, watcher
+let waits = false, way
+const home = { x: 0, y: 0 }
 
 function measure() {
   const o = host.getBoundingClientRect()
   size = { w: o.width, h: o.height }
   b.r = ball.value.offsetWidth / 2
+  let el = host.querySelector(props.home)
+  Object.assign(home, { x: el.offsetWidth / 2, y: el.offsetHeight / 2 })
+  for (; el !== host; el = el.offsetParent) { home.x += el.offsetLeft; home.y += el.offsetTop }
   dust.value.width = size.w
   dust.value.height = size.h
   boxes = [...host.querySelectorAll(props.letters)].map((el) => {
@@ -24,10 +29,20 @@ function measure() {
     return { el, l: l + 4, r: l + w - 4, t: t + h * 0.08, b: t + h * 0.92 }
   })
 }
-function serve() {
-  measure()
-  Object.assign(b, { x: size.w * 0.08, y: size.h * 0.55, vx: size.w * 0.42, vy: -Math.sqrt(2 * G * size.h * 0.42) })
+function rest() {
+  waits = true
   score.value = 0
+  Object.assign(b, { vx: 0, vy: 0 })
+  way?.kill()
+  way = gsap.to(b, { x: home.x, y: home.y, turn: b.turn + 360, duration: 1.1, ease: 'power3.out' })
+}
+function serve() {
+  way?.kill()
+  waits = false
+  Object.assign(b, { x: home.x, y: home.y, vx: size.w * 0.32, vy: -Math.sqrt(2 * G * Math.max(home.y - b.r, 60)) * 0.9 })
+  score.value = 0
+  hits = performance.now()
+  puff(b.x, b.y + b.r * 0.6, 1300)
 }
 const G = 2100
 function bump(el, power) {
@@ -86,6 +101,8 @@ function paint(dt) {
   rings = rings.filter((p) => p.life > 0)
 }
 function knock(vx = 0) {
+  way?.kill()
+  waits = false
   b.vy = -Math.sqrt(2 * G * Math.max(b.y - b.r, size.h * 0.35))
   b.vx = b.vx * 0.4 + vx
   score.value++
@@ -100,7 +117,7 @@ function knock(vx = 0) {
 function step(_, delta) {
   if (!seen || document.hidden) return
   const dt = Math.min(delta, 34) / 1000 / 2
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 2 && !waits; i++) {
     b.vy += G * dt
     b.x += b.vx * dt
     b.y += b.vy * dt
@@ -121,11 +138,12 @@ function step(_, delta) {
     }
   }
   if (performance.now() - hits > 260 && Math.hypot(hand.x - b.x, hand.y - b.y) < b.r + 14 && performance.now() - hand.at < 90) knock(gsap.utils.clamp(-900, 900, hand.vx * 0.5 + (b.x - hand.x) * 5))
-  still = Math.hypot(b.vx, b.vy) < 70 ? still + delta : 0
-  if (still > 900) { still = 0; b.vy = -1250; b.vx = (b.x > size.w / 2 ? -1 : 1) * (260 + Math.random() * 260) }
+  // Nobody has touched it for a while: it may lie on the floor or between the letters
+  if (!waits && performance.now() - hits > 7000) rest()
+  const bob = waits && !way.isActive() ? Math.abs(Math.sin(performance.now() / 420)) * 16 : 0
   paint(Math.min(delta, 34) / 1000)
   b.turn += (b.vx / b.r) * (delta / 1000) * 45
-  ball.value.style.transform = `translate3d(${b.x - b.r}px,${b.y - b.r}px,0)`
+  ball.value.style.transform = `translate3d(${b.x - b.r}px,${b.y - b.r - bob}px,0)`
   ball.value.firstElementChild.style.rotate = `${b.turn}deg`
 }
 function move(e) {
@@ -140,8 +158,13 @@ onMounted(async () => {
   host = ball.value.parentElement
   await document.fonts.ready
   if (!ball.value) return
-  serve()
-  watcher = new ResizeObserver(measure)
+  measure()
+  Object.assign(b, { x: -b.r, y: home.y })
+  rest()
+  watcher = new ResizeObserver(() => {
+    measure()
+    if (waits && !way.isActive()) Object.assign(b, home)
+  })
   watcher.observe(host)
   eye = new IntersectionObserver(([e]) => (seen = e.isIntersecting))
   eye.observe(host)
@@ -152,6 +175,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   watcher?.disconnect()
   eye?.disconnect()
+  way?.kill()
   gsap.ticker.remove(step)
 })
 defineExpose({ serve })

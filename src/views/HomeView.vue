@@ -10,6 +10,8 @@ import Rotation from '../components/Rotation.vue'
 const root = ref(null)
 const juggle = ref(null)
 const words = computed(() => t('brand').split(' '))
+// The nearest training with a free spot, straight from the timetable
+const next = computed(() => shop.sessions.find((s) => s.kind !== 'game' && s.taken.length < 12))
 const week = computed(() => shop.sessions.slice(0, 7))
 // Where the ball meets each player: part of the cut-out's width and height, and the size of the ball against the player
 const TOUCHES = [
@@ -129,16 +131,24 @@ onBeforeUnmount(() => {
   <div ref="root" :class="{ still: calm }">
     <section class="hero">
       <div class="intro">
-        <p class="lead">{{ t('hero.text') }}</p>
-        <div class="acts">
-          <RouterLink class="btn" :to="{ name: 'play', params: { locale } }">{{ t('hero.button') }}</RouterLink>
-          <button v-if="!calm" class="btn btn--quiet" type="button" @click="juggle.serve()">{{ t('hero.serve') }}</button>
+        <div class="say">
+          <p class="lead">{{ t('hero.text') }}</p>
+          <div class="acts">
+            <RouterLink class="btn" :to="{ name: 'play', params: { locale } }">{{ t('hero.button') }}</RouterLink>
+            <p v-if="shop.state === 'loading'">{{ t('loading') }}</p>
+            <RouterLink v-else-if="next" class="next num" :to="{ name: 'play', params: { locale }, query: { s: next.key } }"><b>{{ t('hero.next') }}</b>{{ day(next.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}, {{ next.hour }}:00</RouterLink>
+          </div>
         </div>
-        <p v-if="!calm">{{ t('hero.hint') }}</p>
+        <div class="serve">
+          <div class="spot"><img v-if="calm" src="/photos/ball.webp" alt="" /></div>
+          <div v-if="!calm">
+            <button class="btn btn--quiet" type="button" @click="juggle.serve()">{{ t('hero.serve') }}</button>
+            <p>{{ t('hero.hint') }}</p>
+          </div>
+        </div>
       </div>
       <h1 class="name" :style="{ '--w': locale === 'en' ? 0.86 : 1 }" :aria-label="t('brand')"><b v-for="w in words" :key="w" aria-hidden="true"><span v-for="(l, i) in w" :key="i">{{ l }}</span></b></h1>
-      <Juggle v-if="!calm" ref="juggle" letters=".name span" />
-      <img v-else class="rest" src="/photos/ball.webp" alt="" />
+      <Juggle v-if="!calm" ref="juggle" letters=".name span" home=".spot" />
     </section>
 
     <section class="touches">
@@ -183,15 +193,20 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 100svh; overflow: hidden; padding: calc(var(--bar) + 1.4rem) var(--edge) 0; touch-action: pan-y; user-select: none; }
-.intro { position: relative; z-index: 4; display: grid; gap: 1.1rem; justify-items: start; max-width: 30rem; pointer-events: none; }
+.intro { position: relative; z-index: 4; display: flex; flex-wrap: wrap; align-items: start; gap: 1.4rem clamp(1.5rem, 4vw, 4.5rem); pointer-events: none; }
+.say { display: grid; gap: 1.3rem; max-width: 31rem; }
+.next { display: grid; padding: 0.3rem 0.4rem; text-underline-offset: 0.25em; }
+.next b { font-weight: 700; }
+.serve { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.2rem; max-width: 25rem; }
+.serve p { margin-top: 0.6rem; }
+.spot { width: clamp(86px, 11vw, 170px); aspect-ratio: 1; }
 .intro a, .intro button { pointer-events: auto; }
-.acts { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
 .name { display: grid; margin: 0 -0.02em; font-size: calc(var(--w) * min(17.2vw, 31svh)); font-weight: 900; line-height: 0.86; text-transform: uppercase; letter-spacing: -0.05em; }
 .name b { display: flex; overflow: visible; font-weight: inherit; }
 .name b:first-child { justify-content: flex-end; }
 .name b:last-child { justify-content: space-between; padding-bottom: 0.17em; border-bottom: 0.05em solid var(--white); }
 .name span { display: inline-block; transform-origin: 50% 88%; }
-.rest { position: absolute; right: 8vw; top: 16svh; width: 13vw; }
 
 .touches { height: 620svh; }
 .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--orange); }
@@ -235,6 +250,7 @@ onBeforeUnmount(() => {
 .still .player { height: 56svh; }
 .still .tell { left: 0 !important; right: 0 !important; bottom: 0; max-width: none; padding: 1rem var(--edge); background: var(--white); color: var(--ink); }
 @media (max-width: 860px) {
+  .serve { max-width: none; }
   .name { font-size: calc(var(--w) * min(17vw, 22svh)); }
   .stage::before { bottom: 17svh; }
   .player { height: 62svh; bottom: 17svh; margin-left: -14svh; }
