@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
 .small { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 2rem; padding-top: 1.2rem; border-top: 4px solid var(--white); }
 .small p { max-width: 78ch; }
 .foot.plain { padding: 1.2rem var(--edge); }
-@media (max-width: 860px) { .foot { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .foot { grid-template-columns: minmax(0, 1fr); } .foot .lead a { display: inline-flex; align-items: center; min-height: 44px; } }
 @media (max-width: 520px) {
   .bar { gap: 0.4rem; }
   .brand { padding: 0.75rem 0.8rem; font-size: 0.82rem; }

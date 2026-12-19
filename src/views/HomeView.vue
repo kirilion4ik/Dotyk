@@ -235,7 +235,13 @@ onBeforeUnmount(() => {
 .still .player { height: 56svh; }
 .still .tell { left: 0 !important; right: 0 !important; bottom: 0; max-width: none; padding: 1rem var(--edge); background: var(--white); color: var(--ink); }
 @media (max-width: 860px) {
-  .name { font-size: calc(var(--w) * min(17vw, 22svh)); }
+  .hero { justify-content: flex-start; gap: 1.4rem; min-height: min(100svh, 46rem); padding-top: calc(var(--bar) + 0.8rem); }
+  .name { order: -1; font-size: calc(var(--w) * min(16.3vw, 22svh)); }
+  .hero :deep(.ball) { width: min(34vw, 22svh); }
+  .touches { height: 460svh; }
+  /* The timetable comes in while the ball flies at the viewer, so no empty screen is left */
+  .week { position: relative; z-index: 1; padding-top: 3rem; }
+  div:not(.still) > .week { margin-top: -50svh; }
   .stage::before { bottom: 17svh; }
   .player { height: 62svh; bottom: 17svh; margin-left: -14svh; }
   .t1 .player { height: 64svh; margin-left: -12svh; }
@@ -249,4 +255,5 @@ onBeforeUnmount(() => {
   .still .word { font-size: calc(97vw / var(--n)); }
   .week .court { grid-column: 1; }
 }
+@media (max-height: 560px) and (orientation: landscape) { .name b:last-child { justify-content: flex-end; } }
 </style>

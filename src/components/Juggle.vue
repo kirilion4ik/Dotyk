@@ -33,8 +33,9 @@ const G = 2100
 function bump(el, power) {
   const k = Math.min(power / 1600, 1)
   if (k < 0.06) return
+  // The letter may still be flying in: it has to end up on its line
   gsap.killTweensOf(el)
-  gsap.fromTo(el, { scaleY: 1 - 0.34 * k, scaleX: 1 + 0.1 * k }, { scaleY: 1, scaleX: 1, duration: 1.1, ease: 'elastic.out(1.1, 0.35)' })
+  gsap.fromTo(el, { scaleY: 1 - 0.34 * k, scaleX: 1 + 0.1 * k }, { scaleY: 1, scaleX: 1, yPercent: 0, duration: 1.1, ease: 'elastic.out(1.1, 0.35)' })
 }
 // Dust and a ring fly out of the place the ball has hit
 function puff(x, y, power, color = '#fff') {
