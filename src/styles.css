@@ -29,6 +29,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 ::selection { background: var(--ink); color: var(--mint); }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+[tabindex='-1']:focus { outline: none; }
 main { min-height: 100svh; }
 
 .num { font-variant-numeric: lining-nums; }

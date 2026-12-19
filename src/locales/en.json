@@ -7,10 +7,19 @@
   "shopError": "The timetable did not load.",
   "nav": { "language": "Language", "play": "Play" },
   "motion": { "off": "Turn animations off", "on": "Turn animations on" },
+  "back": "All work by Kirilion",
+  "demoNote": {
+    "title": "This is a demo.",
+    "text": "Please do not enter a real name, phone number or address. Nobody handles the request.",
+    "fill": "Fill in made-up details",
+    "name": "Test Demo",
+    "address": "1 Demo Street"
+  },
   "demo": "This is a portfolio piece. The club does not exist: its name, address, phone, timetable and prices are made up, and nobody handles the bookings. Photos are from Unsplash, the people in them have nothing to do with the club.",
   "seo": {
     "home": "Three Touches · Volleyball club",
     "play": "Pick a spot on the court · Three Touches",
+    "playText": "The next games and training sessions: date, level, price and free zones on the court.",
     "spot": "Your spot · Three Touches",
     "admin": "Admin · Three Touches",
     "lost": "Out · Three Touches",
@@ -31,9 +40,9 @@
   },
   "week": { "title": "The next seven days", "text": "Every session has twelve spots: six on one side of the net and six on the other." },
   "kinds": {
-    "start": { "name": "Training for beginners", "short": "beginners", "text": "Digging, setting, serving. No experience needed." },
-    "game": { "name": "Open game", "short": "game", "text": "Six a side, sets to 25." },
-    "attack": { "name": "Spike training", "short": "spike", "text": "Run-up, jump, block. For those who already play." }
+    "start": { "name": "Training for beginners", "level": "beginners", "format": "training", "short": "beginners", "text": "Digging, setting, serving. No experience needed." },
+    "game": { "name": "Open game", "level": "everyone", "format": "six-a-side game", "short": "game", "text": "Six a side, sets to 25." },
+    "attack": { "name": "Spike training", "level": "people who already play", "format": "training", "short": "spike", "text": "Run-up, jump, block. For those who already play." }
   },
   "net": "Throw a ball into the net.",
   "rotation": {
@@ -51,11 +60,21 @@
     "Defence in the middle, where most serves land."
   ],
   "play": {
+    "lead": "Choose a session, then a free zone.",
+    "more": "Show later dates",
+    "when": "When",
+    "level": "Level",
+    "format": "Format",
+    "price": "Price",
+    "place": "{side}, zone {zone}",
+    "list": "Or choose from a list",
+    "choose": "No spot chosen",
+    "again": "The session has changed. Please choose your spot again.",
+    "gone": "That session is no longer in the timetable. Here is the nearest one.",
     "title": "Step onto the court",
     "session": "Session",
     "pick": "Click a free zone",
     "none": "Dark circles are already taken.",
-    "mine": "{side}, zone {zone}. {role}",
     "empty": "There are no sessions coming up.",
     "full": "Full",
     "name": "Your name",

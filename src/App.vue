@@ -1,14 +1,14 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { LOCALES, ScrollTrigger, calm, gsap, locale, setMotion, t } from './app.js'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { LOCALES, ScrollTrigger, calm, gsap, locale, portfolio, setMotion, t } from './app.js'
 
 const route = useRoute()
-const router = useRouter()
 const foot = ref(null)
 const admin = computed(() => route.name === 'admin')
 const params = computed(() => ({ locale: locale.value }))
-const switchTo = (l) => router.replace({ name: route.name || 'home', params: { ...route.params, locale: l }, query: route.query })
+// The same page in the other language, with its choices and its place
+const there = (l) => ({ name: route.name || 'home', params: { ...route.params, locale: l }, query: route.query, hash: route.hash })
 
 // The header leaves while reading down and comes back on the way up.
 const away = ref(false)
@@ -47,7 +47,7 @@ onBeforeUnmount(() => {
   <header class="bar" :class="{ away }" @focusin="away = false">
     <RouterLink class="brand big" :to="{ name: 'home', params }">{{ t('brand') }}</RouterLink>
     <div class="langs" role="group" :aria-label="t('nav.language')">
-      <button v-for="l in LOCALES" :key="l" type="button" :lang="l" :aria-pressed="l === locale" @click="switchTo(l)">{{ l === 'uk' ? 'Укр' : 'Eng' }}</button>
+      <RouterLink v-for="l in LOCALES" :key="l" :to="there(l)" replace :lang="l" :hreflang="l">{{ l === 'uk' ? 'Укр' : 'Eng' }}</RouterLink>
     </div>
     <RouterLink v-if="!admin" class="go" :to="{ name: 'play', params }">{{ t('nav.play') }}</RouterLink>
   </header>
@@ -62,6 +62,7 @@ onBeforeUnmount(() => {
     </template>
     <div class="small">
       <p>{{ t('demo') }}</p>
+      <a class="link" :href="portfolio()">{{ t('back') }}</a>
       <button class="link" type="button" @click="setMotion(calm)">{{ t(calm ? 'motion.on' : 'motion.off') }}</button>
     </div>
   </footer>
@@ -73,8 +74,8 @@ onBeforeUnmount(() => {
 .bar.away { transform: translateY(-110%); }
 .brand { margin-right: auto; padding: 0.6rem 1.1rem; border-radius: 24px; background: var(--white); font-size: 1.05rem; text-decoration: none; }
 .langs { display: flex; padding: 0 0.4rem; border-radius: 24px; background: var(--white); }
-.langs button { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 0.95rem; font-weight: 600; }
-.langs button[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+.langs a { display: inline-grid; place-items: center; color: inherit; text-decoration: none; min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 0.95rem; font-weight: 600; }
+.langs a[aria-current] { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
 .go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.3rem; border-radius: 24px; background: var(--ink); color: var(--white); font-weight: 650; text-decoration: none; transition: background-color 0.3s, color 0.3s; }
 .go:hover { background: var(--deep); color: var(--mint); }
 
@@ -89,8 +90,8 @@ onBeforeUnmount(() => {
   .bar { gap: 0.4rem; }
   .brand { padding: 0.75rem 0.8rem; font-size: 0.82rem; }
   .langs { padding: 0; }
-  .langs button { min-width: 40px; font-size: 0.88rem; }
+  .langs a { min-width: 40px; font-size: 0.88rem; }
   .go { padding: 0 0.9rem; }
 }
-@media (max-width: 359px) { .brand { font-size: 0.7rem; padding: 0.8rem 0.6rem; } .langs button { min-width: 34px; } }
+@media (max-width: 359px) { .brand { font-size: 0.7rem; padding: 0.8rem 0.6rem; } .langs a { min-width: 34px; } }
 </style>

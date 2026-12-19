@@ -6,6 +6,7 @@ import Court from '../components/Court.vue'
 import Juggle from '../components/Juggle.vue'
 import Net from '../components/Net.vue'
 import Rotation from '../components/Rotation.vue'
+import Wake from '../components/Wake.vue'
 
 const root = ref(null)
 const juggle = ref(null)
@@ -39,7 +40,7 @@ onMounted(async () => {
   ctx = gsap.context((self) => {
     const q = self.selector
     gsap.from(q('.name span'), { yPercent: 130, duration: 1.1, ease: 'bounce.out', stagger: 0.05 })
-    gsap.from(q('.intro > *'), { y: 30, opacity: 0, duration: 0.9, stagger: 0.1, delay: 0.5, ease: 'power3.out' })
+    gsap.from(q('.intro > *'), { y: 30, duration: 0.9, stagger: 0.1, ease: 'power3.out' })
 
     const stage = q('.stage')[0]
     const ball = q('.flyer.main')[0]
@@ -135,9 +136,9 @@ onBeforeUnmount(() => {
           <p class="lead">{{ t('hero.text') }}</p>
           <div class="acts">
             <RouterLink class="btn" :to="{ name: 'play', params: { locale } }">{{ t('hero.button') }}</RouterLink>
-            <p v-if="shop.state === 'loading'">{{ t('loading') }}</p>
-            <RouterLink v-else-if="next" class="next num" :to="{ name: 'play', params: { locale }, query: { s: next.key } }"><b>{{ t('hero.next') }}</b>{{ day(next.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}, {{ next.hour }}:00</RouterLink>
+            <div :data-live="t('loading')"><p v-if="shop.state === 'loading'">{{ t('loading') }}</p><RouterLink v-else-if="next" class="next num" :to="{ name: 'play', params: { locale }, query: { s: next.key } }"><b>{{ t('hero.next') }}</b>{{ day(next.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}, {{ next.hour }}:00</RouterLink></div>
           </div>
+          <Wake />
         </div>
         <div class="serve">
           <div class="spot"><img v-if="calm" src="/photos/ball.webp" alt="" /></div>
@@ -171,6 +172,7 @@ onBeforeUnmount(() => {
     <section id="week" class="week">
       <h2 :aria-label="t('week.title')"><span v-for="w in t('week.title').split(' ')" :key="w" aria-hidden="true">{{ w }}&nbsp;</span></h2>
       <p class="lead">{{ t('week.text') }}</p>
+      <div :data-live="t('loading')">
       <p v-if="shop.state === 'loading'">{{ t('loading') }}</p>
       <p v-else-if="shop.state === 'error'">{{ t('shopError') }} <button class="link" type="button" @click="loadShop">{{ t('retry') }}</button></p>
       <ul v-else @pointermove="roll">
@@ -184,6 +186,7 @@ onBeforeUnmount(() => {
           </RouterLink>
         </li>
       </ul>
+      </div>
     </section>
 
     <Net />
@@ -250,8 +253,15 @@ onBeforeUnmount(() => {
 .still .player { height: 56svh; }
 .still .tell { left: 0 !important; right: 0 !important; bottom: 0; max-width: none; padding: 1rem var(--edge); background: var(--white); color: var(--ink); }
 @media (max-width: 860px) {
-  .serve { max-width: none; }
-  .name { font-size: calc(var(--w) * min(17vw, 22svh)); }
+  /* One picture on a phone: the name, what it is, the button, the ball */
+  .hero { justify-content: flex-start; gap: 1rem; padding-top: calc(var(--bar) + 0.8rem); padding-bottom: 1rem; }
+  .name { order: -1; font-size: calc(var(--w) * min(16.3vw, 15svh)); }
+  .intro { flex: 1; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 1rem; }
+  .say { gap: 0.9rem; }
+  .serve { flex: 1; max-width: none; grid-template-columns: auto minmax(0, 1fr); }
+  .spot { width: min(44vw, 27svh); }
+  .hero :deep(.ball) { width: min(44vw, 27svh); }
+  .touches { height: 420svh; }
   .stage::before { bottom: 17svh; }
   .player { height: 62svh; bottom: 17svh; margin-left: -14svh; }
   .t1 .player { height: 64svh; margin-left: -12svh; }
